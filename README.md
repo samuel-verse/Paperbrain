@@ -104,7 +104,7 @@ POSTGRES_HOST=localhost
 POSTGRES_PORT=5432
 POSTGRES_DB=ragdb
 POSTGRES_USER=raguser
-POSTGRES_PASSWORD=ragpass
+POSTGRES_PASSWORD=               # required, generate with: openssl rand -hex 24
 
 # Kafka broker address (default: localhost:29092)
 KAFKA_BOOTSTRAP_SERVERS=localhost:29092

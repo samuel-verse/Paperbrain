@@ -1,0 +1,49 @@
+name: Test de démarrage
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  demarrage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Créer un .env de test
+        run: |
+          cp .env.example .env
+          sed -i "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$(openssl rand -hex 24)/" .env
+          sed -i "s/^JWT_SECRET=.*/JWT_SECRET=$(openssl rand -hex 32)/" .env
+
+      - name: Lancer l'application
+        run: docker compose up -d --build
+
+      - name: Attendre l'API
+        run: |
+          for i in $(seq 1 60); do
+            if curl -sf -o /dev/null http://localhost:3000/api/docs; then
+              echo "API prête"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "L'API ne répond pas"
+          exit 1
+
+      - name: Créer un compte et l'utiliser
+        run: |
+          token=$(curl -sf http://localhost:3000/api/auth/register \
+            -H "Content-Type: application/json" \
+            -d '{"email":"test@example.com","username":"test","password":"motdepasse"}' \
+            | jq -r '.access_token')
+          curl -sf http://localhost:3000/api/auth/me -H "Authorization: Bearer $token"
+
+      - name: Afficher les logs en cas d'échec
+        if: failure()
+        run: docker compose logs --tail=100
+        
