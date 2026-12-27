@@ -5,9 +5,9 @@ services:
     environment:
       POSTGRES_DB: ragdb
       POSTGRES_USER: raguser
-      POSTGRES_PASSWORD: ragpass
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set it in .env}
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./init.sql:/docker-entrypoint-initdb.d/init.sql
@@ -31,11 +31,11 @@ services:
       - .env
     environment:
       POSTGRES_HOST: postgres
-      PGVECTOR_CONNECTION: postgresql+psycopg://raguser:ragpass@postgres:5432/ragdb
+      PGVECTOR_CONNECTION: postgresql+psycopg://raguser:${POSTGRES_PASSWORD}@postgres:5432/ragdb
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
     # Expose for debugging — change back to just 'expose: ["8000"]' later
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     volumes:
       - ./:/app
     restart: unless-stopped
@@ -51,7 +51,7 @@ services:
       - .env
     environment:
       POSTGRES_HOST: postgres
-      PGVECTOR_CONNECTION: postgresql+psycopg://raguser:ragpass@postgres:5432/ragdb
+      PGVECTOR_CONNECTION: postgresql+psycopg://raguser:${POSTGRES_PASSWORD}@postgres:5432/ragdb
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
     volumes:
       - ./:/app
@@ -81,7 +81,7 @@ services:
     depends_on:
       - zookeeper
     ports:
-      - "29092:29092"
+      - "127.0.0.1:29092:29092"
     environment:
       KAFKA_BROKER_ID: 1
       KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
